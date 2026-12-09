@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foi o Que Você Pediu</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="abertura.css" />
+</head>
+<body>
+  <section class="arcade" id="arcade" data-view="loading" aria-label="Abertura e menu">
+    <div class="arcade-art" aria-hidden="true">
+      <div class="stage-composition">
+        <img class="opening-stage" src="assets-abertura/palco.webp" alt="" fetchpriority="high" />
+        <div class="opening-dust"></div>
+        <div class="opening-character">
+          <div class="opening-shadow"></div>
+          <img class="opening-robot" src="assets-abertura/robo.webp" alt="" />
+        </div>
+      </div>
+      <div class="opening-shade"></div>
+      <img class="opening-closeup" src="assets-abertura/despertar.webp" alt="" />
+    </div>
+
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loading-eye" aria-hidden="true"><i></i><i></i></div>
+      <p class="loading-title">Preparando o palco</p>
+      <div class="loading-meter">
+        <progress id="loadingProgress" max="100" value="0" aria-label="Carregamento do jogo"></progress>
+        <span id="loadingPercent" aria-hidden="true">0%</span>
+      </div>
+    </div>
+
+    <div class="ready-screen" id="readyScreen" hidden>
+      <button type="button" class="ready-button" id="enterArcade">
+        <kbd aria-hidden="true">↵</kbd>
+        Pressione uma tecla ou toque para entrar
+      </button>
+    </div>
+
+    <div class="intro-screen" id="introScreen" hidden>
+      <p class="intro-caption intro-caption-first">Robô ligado.</p>
+      <p class="intro-caption intro-caption-second">Qual é a ordem?</p>
+      <button type="button" class="intro-skip" id="skipIntro">Pular abertura <span aria-hidden="true">↵</span></button>
+    </div>
+
+    <div class="arcade-menu" id="arcadeMenu" hidden>
+      <div class="title-lockup">
+        <div class="title-ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+        <h1 class="arcade-title"><span>Foi o que</span> <span>você <em>pediu.</em></span></h1>
+        <p class="arcade-premise">Você dá a ordem. O robô leva ao pé da letra.</p>
+      </div>
+      <div class="arcade-actions">
+        <button type="button" class="arcade-start" id="startGame">Jogar <span aria-hidden="true">→</span></button>
+        <button type="button" class="arcade-help" id="showHelp">Como jogar</button>
+        <button type="button" class="arcade-help" id="newGame" hidden>Nova partida</button>
+      </div>
+      <p class="arcade-record"><span>Recorde</span> <strong id="menuRecord">0</strong></p>
+    </div>
+  </section>
+
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+    <form method="dialog">
+      <h2 id="helpTitle">Como jogar</h2>
+      <ol>
+        <li><strong>Investigue.</strong> Abra as pistas para entender o que está na cena.</li>
+        <li><strong>Monte a ordem.</strong> Adicione os comandos e ajuste a sequência quando precisar.</li>
+        <li><strong>Execute.</strong> Veja o que o robô fez. Se der errado, revise a ordem e tente outra vez.</li>
+      </ol>
+      <p>Cada fase vale até <strong>1.000 pontos</strong>. Cada tentativa que falha reduz em 150 pontos o prêmio da fase, até o mínimo de 250. O tutorial fica fora da contagem.</p>
+      <button type="submit" class="arcade-start" autofocus>Voltar ao menu <span aria-hidden="true">↩</span></button>
+    </form>
+  </dialog>
+
+  <div class="app-shell" id="gameShell" hidden>
+    <header class="game-header">
+      <div class="header-main">
+        <span class="phase-pill" id="phaseBadge">Tutorial</span>
+        <div class="title-block">
+          <h1>Foi o Que Você Pediu</h1>
+          <p class="phase-subtitle" id="phaseTitle" tabindex="-1">Treino do robô</p>
+        </div>
+      </div>
+      <p class="goal-line" id="phaseGoal">
+        <strong>Objetivo:</strong> Ligue a luz do painel de teste.
+      </p>
+      <div class="game-hud">
+        <div><span>Placar</span><strong id="gameScore">0</strong></div>
+        <div><span>Recorde</span><strong id="gameRecord">0</strong></div>
+        <button type="button" id="gameMenuBtn" class="game-menu-btn">Menu</button>
+      </div>
+    </header>
+
+    <p class="tutorial-hint" id="tutorialHint" role="status">1. Abra a pista Interruptor.</p>
+
+    <main class="game-layout">
+      <!-- Palco principal 3:2 -->
+      <section class="stage-column" aria-label="Cena interativa da fase">
+        <div class="scene-frame" id="sceneFrame">
+          <div class="scene-stage state-idle" id="scene" data-level="tutorial" data-state="state-idle" data-lamp="off">
+            <img
+              class="scene-bg"
+              id="sceneBg"
+              src="assets-v2/convite.webp"
+              alt="Palco do treino com um painel de teste iluminado pela janela."
+            />
+
+            <!-- Treino do robô -->
+            <div class="scene-layer" data-level-layer="tutorial">
+              <svg class="scene-overlay" viewBox="0 0 1536 1024" aria-hidden="true">
+                <g transform="translate(755 690)">
+                  <ellipse cx="0" cy="149" rx="292" ry="48" fill="#150914" opacity=".6" />
+                  <path d="M -237 71 H 237 L 267 129 Q 267 146 247 146 H -247 Q -267 146 -267 129 Z" fill="#382019" stroke="#140e12" stroke-width="8" />
+                  <rect x="-252" y="-213" width="504" height="334" rx="37" fill="#523230" stroke="#241419" stroke-width="10" />
+                  <rect x="-229" y="-190" width="458" height="281" rx="25" fill="#29232a" stroke="#c28950" stroke-width="6" />
+                  <path d="M -15 -164 V 66" stroke="#77594e" stroke-width="3" />
+                  <rect x="-195" y="-155" width="148" height="168" rx="18" fill="#20191e" stroke="#746052" stroke-width="4" />
+                  <circle class="training-halo" cx="-121" cy="-77" r="102" fill="#f6bb52" />
+                  <circle cx="-121" cy="-77" r="50" fill="#33272c" stroke="#bf8550" stroke-width="7" />
+                  <circle class="training-lamp" cx="-121" cy="-77" r="35" stroke="#9e7962" stroke-width="3" />
+                  <path class="training-filament" d="M -135 -90 L -124 -67 L -118 -91 L -106 -67" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" />
+                  <rect x="40" y="-137" width="129" height="182" rx="25" fill="#1a1519" stroke="#725653" stroke-width="5" />
+                  <circle cx="105" cy="-91" r="12" fill="#301d20" stroke="#775647" stroke-width="4" />
+                  <circle cx="105" cy="-10" r="12" fill="#563529" stroke="#a1714c" stroke-width="4" />
+                  <g class="training-switch">
+                    <path d="M 80 -36 L 130 -36 L 124 13 Q 105 29 86 13 Z" fill="#96644d" stroke="#3b2223" stroke-width="5" />
+                    <path d="M 91 -22 H 119" stroke="#e1a477" stroke-width="4" stroke-linecap="round" />
+                  </g>
+                </g>
+              </svg>
+              <span class="training-state" id="trainingLampState">Luz apagada</span>
+              <button
+                type="button"
+                class="hotspot-btn tutorial-hotspot"
+                data-clue-id="training-switch"
+                aria-label="Inspecionar interruptor"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Interruptor</span>
+              </button>
+            </div>
+
+            <!-- Fase 1 — A Festa -->
+            <div class="scene-layer hidden" data-level-layer="a-festa">
+              <svg
+                class="scene-overlay"
+                viewBox="0 0 1536 1024"
+                aria-hidden="true"
+              >
+                <!-- Confete solto perto do bolo -->
+                <g class="festa-confetti-loose" transform="translate(789 650)" stroke="#542826" stroke-width="2">
+                  <rect x="-48" y="-9" width="20" height="11" rx="2" transform="rotate(-20 -48 -9)" fill="#ffcd60" />
+                  <rect x="-15" y="11" width="19" height="10" rx="2" transform="rotate(19 -15 11)" fill="#ff79ac" />
+                  <rect x="21" y="-10" width="20" height="11" rx="2" transform="rotate(34 21 -10)" fill="#81deeb" />
+                  <circle cx="-16" cy="-23" r="7" fill="#c894ff" />
+                  <circle cx="39" cy="20" r="7" fill="#d9ea7c" />
+                  <rect x="-47" y="24" width="19" height="10" rx="2" transform="rotate(-14 -47 24)" fill="#ff826d" />
+                </g>
+
+                <!-- Bolo sobre o prato da foto (centro x=990, base y=632) -->
+                <g class="festa-cake" transform="translate(990, 632)">
+                  <!-- Sombra no prato -->
+                  <ellipse cx="0" cy="4" rx="118" ry="16" fill="#2c170b" opacity="0.28" />
+                  <!-- Massa do bolo -->
+                  <rect x="-106" y="-66" width="212" height="64" rx="14" fill="#eab37f" stroke="#8b4d24" stroke-width="4" />
+                  <!-- Recheio -->
+                  <rect x="-104" y="-36" width="208" height="12" fill="#e15b75" />
+                  <!-- Cobertura -->
+                  <path
+                    d="M -110 -60 Q -110 -76 -90 -76 L 90 -76 Q 110 -76 110 -60 L 110 -46 Q 92 -32 74 -46 Q 56 -30 38 -46 Q 18 -30 0 -46 Q -18 -30 -38 -46 Q -56 -30 -74 -46 Q -92 -32 -110 -46 Z"
+                    fill="#fff7ee"
+                    stroke="#d9927b"
+                    stroke-width="3.5"
+                  />
+
+                  <!-- Camada de água / bolo molhado -->
+                  <g class="festa-water">
+                    <path
+                      d="M -104 -54 Q -50 -38 0 -52 Q 52 -36 104 -54 L 104 -4 L -104 -4 Z"
+                      fill="#2563eb"
+                      opacity="0.3"
+                    />
+                    <ellipse cx="-54" cy="-24" rx="28" ry="12" fill="#38bdf8" opacity="0.45" />
+                    <ellipse cx="52" cy="-22" rx="30" ry="12" fill="#0ea5e9" opacity="0.45" />
+                    <path d="M -78 -44 Q -72 -22 -78 -12 Q -84 -22 -78 -44 Z" fill="#38bdf8" />
+                    <path d="M 10 -40 Q 16 -18 10 -8 Q 4 -18 10 -40 Z" fill="#0ea5e9" />
+                    <path d="M 74 -42 Q 80 -20 74 -10 Q 68 -20 74 -42 Z" fill="#38bdf8" />
+                    <ellipse cx="0" cy="14" rx="146" ry="20" fill="#38bdf8" opacity="0.48" />
+                  </g>
+
+                  <!-- Camada de confete sobre a cobertura (quando soprado) -->
+                  <g class="festa-confetti-cake">
+                    <rect x="-78" y="-68" width="16" height="7" rx="2" transform="rotate(-20 -78 -68)" fill="#ef4444" />
+                    <rect x="-42" y="-60" width="16" height="7" rx="2" transform="rotate(26 -42 -60)" fill="#3b82f6" />
+                    <rect x="-12" y="-70" width="14" height="7" rx="2" transform="rotate(14 -12 -70)" fill="#f59e0b" />
+                    <rect x="26" y="-62" width="16" height="7" rx="2" transform="rotate(-16 26 -62)" fill="#10b981" />
+                    <rect x="64" y="-67" width="15" height="7" rx="2" transform="rotate(22 64 -67)" fill="#a855f7" />
+                    <circle cx="-58" cy="-56" r="5" fill="#ec4899" />
+                    <circle cx="48" cy="-56" r="5" fill="#f59e0b" />
+                  </g>
+
+                  <!-- Vela sobre o bolo -->
+                  <g class="festa-candle" transform="translate(0, -76)">
+                    <rect x="-10" y="-52" width="20" height="52" rx="4" fill="#fffbeb" stroke="#c89232" stroke-width="3" />
+                    <path d="M -8 -40 L 8 -32 M -8 -26 L 8 -18 M -8 -12 L 8 -4" stroke="#e11d48" stroke-width="5" stroke-linecap="round" />
+                    <line x1="0" y1="-52" x2="0" y2="-64" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
+
+                    <!-- Chama acesa -->
+                    <g class="festa-flame">
+                      <circle cx="0" cy="-80" r="30" fill="#fbbf24" opacity="0.34" />
+                      <path d="M 0 -104 C 14 -84 16 -66 0 -60 C -16 -66 -14 -84 0 -104 Z" fill="#f97316" />
+                      <path d="M 0 -94 C 7 -80 7 -68 0 -63 C -7 -68 -7 -80 0 -94 Z" fill="#fef08a" />
+                    </g>
+
+                    <!-- Fumaça quando apagada -->
+                    <g class="festa-smoke">
+                      <path d="M 0 -66 Q -12 -88 4 -106 Q 14 -124 -4 -144" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" opacity="0.8" />
+                      <path d="M 8 -72 Q 18 -90 6 -110" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" opacity="0.7" />
+                    </g>
+                  </g>
+
+                  <!-- Cúpula de vidro -->
+                  <g class="festa-dome" transform="translate(0, -76)">
+                    <path
+                      d="M -52 -128 Q -52 -156 0 -156 Q 52 -156 52 -128 L 60 0 L -60 0 Z"
+                      fill="#bae6fd"
+                      fill-opacity="0.36"
+                      stroke="#7dd3fc"
+                      stroke-width="4"
+                    />
+                    <circle cx="0" cy="-164" r="10" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="3" />
+                    <ellipse cx="0" cy="0" rx="60" ry="8" fill="#e0f2fe" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="3" />
+                    <path d="M -34 -126 L -40 -18" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.65" />
+                  </g>
+                </g>
+
+                <!-- Enfeite de papel pendurado na barra superior da moldura (x=990, y=354..426, acima da chama) -->
+                <g class="festa-ornament" transform="translate(990, 344)">
+                  <line x1="-68" y1="8" x2="-68" y2="26" stroke="#f59e0b" stroke-width="3" />
+                  <line x1="68" y1="8" x2="68" y2="26" stroke="#f59e0b" stroke-width="3" />
+                  <path
+                    d="M -92 22 L 92 22 L 74 68 L 0 84 L -74 68 Z"
+                    fill="#e11d48"
+                    stroke="#fef3c7"
+                    stroke-width="4"
+                  />
+                  <circle cx="0" cy="48" r="12" fill="#fef3c7" opacity="0.92" />
+                  <path d="M -46 38 L -32 52 L -46 62" fill="none" stroke="#fef3c7" stroke-width="3.5" stroke-linecap="round" />
+                  <path d="M 46 38 L 32 52 L 46 62" fill="none" stroke="#fef3c7" stroke-width="3.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Sopro de ar (quando Sopro é executado) -->
+                <g class="festa-wind">
+                  <path d="M 470 468 Q 670 448 890 468" fill="none" stroke="#e0f2fe" stroke-width="7" stroke-linecap="round" stroke-dasharray="24 14" opacity="0.88" />
+                  <path d="M 490 496 Q 700 480 905 494" fill="none" stroke="#bae6fd" stroke-width="5" stroke-linecap="round" stroke-dasharray="18 12" opacity="0.82" />
+                </g>
+
+                <!-- Jato d'água (quando Água é executado) -->
+                <g class="festa-water-stream">
+                  <path d="M 455 462 Q 710 382 960 495 Q 985 522 998 564" fill="none" stroke="#38bdf8" stroke-width="22" stroke-linecap="round" opacity="0.85" />
+                  <path d="M 468 458 Q 710 390 952 495" fill="none" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round" opacity="0.85" />
+                </g>
+
+                <!-- Marcador de bloqueio da cúpula no enfeite -->
+                <g class="festa-block-spark" transform="translate(990, 396)">
+                  <circle cx="0" cy="0" r="34" fill="#ef4444" opacity="0.28" />
+                  <path d="M -22 -22 L 22 22 M 22 -22 L -22 22" stroke="#fca5a5" stroke-width="7" stroke-linecap="round" />
+                </g>
+
+                <!-- Robô da Fase 1 na esquerda da mesa -->
+                <g transform="translate(335, 675)">
+                  <ellipse cx="0" cy="7" rx="105" ry="15" fill="#201107" opacity=".45" />
+                  <g transform="scale(-1, 1)">
+                    <image class="robot-sprite" href="assets-abertura/robo.webp" x="-147" y="-306" width="294" height="307" />
+                  </g>
+                </g>
+              </svg>
+
+              <!-- Hotspots da Fase 1 -->
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="festa-moldura"
+                style="left: 74%; top: 38%;"
+                aria-label="Inspecionar moldura e enfeite"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Moldura</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn confetti-hotspot"
+                data-clue-id="festa-confetes"
+                aria-label="Inspecionar confete ao lado do bolo"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Confete solto</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="festa-ferramentas"
+                style="left: 11%; top: 58%;"
+                aria-label="Inspecionar ferramentas do robô"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Ferramentas</span>
+              </button>
+            </div>
+
+            <!-- CAMADA FASE 2: O CONVITE ERRADO -->
+            <div class="scene-layer hidden" data-level-layer="o-convite-errado">
+              <svg
+                class="scene-overlay"
+                viewBox="0 0 1536 1024"
+                aria-hidden="true"
+              >
+                <!-- Os 4 fantasmas alinhados aos 4 círculos de luz (x = 361, 633, 903, 1175; y = 620) -->
+                <!-- Fantasma 1: Bruma (capuz + lua) -->
+                <g class="ghost-figure ghost-bruma" transform="translate(361, 598)">
+                  <circle class="ghost-highlight" cx="0" cy="-110" r="104" fill="none" stroke-width="6" />
+                  <path
+                    d="M -62 -20 C -62 -140 -36 -184 0 -184 C 36 -184 62 -140 62 -20 L 62 12 Q 40 -10 20 12 Q 0 32 -20 12 Q -40 -10 -62 12 Z"
+                    fill="#f8fafc"
+                    stroke="#cbd5e1"
+                    stroke-width="4"
+                  />
+                  <!-- Capuz -->
+                  <path
+                    d="M -66 -92 C -66 -170 -30 -206 0 -206 C 30 -206 66 -170 66 -92 Q 36 -124 0 -124 Q -36 -124 -66 -92 Z"
+                    fill="#6d28d9"
+                    stroke="#3b0764"
+                    stroke-width="4"
+                  />
+                  <!-- Olhos -->
+                  <circle cx="-18" cy="-102" r="8" fill="#1e293b" />
+                  <circle cx="18" cy="-102" r="8" fill="#1e293b" />
+                  <!-- Broche de Lua -->
+                  <g transform="translate(0, -48)">
+                    <circle cx="0" cy="0" r="20" fill="#1e1b4b" stroke="#e2e8f0" stroke-width="3" />
+                    <path d="M 4 -13 C -7 -13 -13 -6 -13 0 C -13 6 -7 13 4 13 C -2 10 -4 5 -4 0 C -4 -5 -2 -10 4 -13 Z" fill="#f8fafc" />
+                  </g>
+                  <!-- Convite recebido -->
+                  <g class="ghost-invite" transform="translate(0, -10)">
+                    <rect x="-32" y="-20" width="64" height="40" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="4" />
+                    <path d="M -32 -16 L 0 6 L 32 -16" fill="none" stroke="#d97706" stroke-width="4" />
+                  </g>
+                </g>
+
+                <!-- Fantasma 2: Lume (cartola + lua) -->
+                <g class="ghost-figure ghost-lume" transform="translate(633, 598)">
+                  <circle class="ghost-highlight" cx="0" cy="-110" r="104" fill="none" stroke-width="6" />
+                  <path
+                    d="M -62 -20 C -62 -140 -36 -184 0 -184 C 36 -184 62 -140 62 -20 L 62 12 Q 40 -10 20 12 Q 0 32 -20 12 Q -40 -10 -62 12 Z"
+                    fill="#f8fafc"
+                    stroke="#cbd5e1"
+                    stroke-width="4"
+                  />
+                  <!-- Cartola -->
+                  <g transform="translate(0, -172)">
+                    <ellipse cx="0" cy="4" rx="58" ry="12" fill="#27272a" stroke="#09090b" stroke-width="4" />
+                    <rect x="-34" y="-62" width="68" height="64" rx="6" fill="#3f3f46" stroke="#09090b" stroke-width="4" />
+                    <rect x="-34" y="-18" width="68" height="14" fill="#d97706" />
+                  </g>
+                  <!-- Olhos -->
+                  <circle cx="-18" cy="-108" r="8" fill="#1e293b" />
+                  <circle cx="18" cy="-108" r="8" fill="#1e293b" />
+                  <!-- Broche de Lua -->
+                  <g transform="translate(0, -48)">
+                    <circle cx="0" cy="0" r="20" fill="#1e1b4b" stroke="#e2e8f0" stroke-width="3" />
+                    <path d="M 4 -13 C -7 -13 -13 -6 -13 0 C -13 6 -7 13 4 13 C -2 10 -4 5 -4 0 C -4 -5 -2 -10 4 -13 Z" fill="#f8fafc" />
+                  </g>
+                  <g class="ghost-invite" transform="translate(0, -10)">
+                    <rect x="-32" y="-20" width="64" height="40" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="4" />
+                    <path d="M -32 -16 L 0 6 L 32 -16" fill="none" stroke="#d97706" stroke-width="4" />
+                  </g>
+                </g>
+
+                <!-- Fantasma 3: Eco (capuz + estrela) -->
+                <g class="ghost-figure ghost-eco" transform="translate(903, 598)">
+                  <circle class="ghost-highlight" cx="0" cy="-110" r="104" fill="none" stroke-width="6" />
+                  <path
+                    d="M -62 -20 C -62 -140 -36 -184 0 -184 C 36 -184 62 -140 62 -20 L 62 12 Q 40 -10 20 12 Q 0 32 -20 12 Q -40 -10 -62 12 Z"
+                    fill="#f8fafc"
+                    stroke="#cbd5e1"
+                    stroke-width="4"
+                  />
+                  <!-- Capuz -->
+                  <path
+                    d="M -66 -92 C -66 -170 -30 -206 0 -206 C 30 -206 66 -170 66 -92 Q 36 -124 0 -124 Q -36 -124 -66 -92 Z"
+                    fill="#6d28d9"
+                    stroke="#3b0764"
+                    stroke-width="4"
+                  />
+                  <circle cx="-18" cy="-102" r="8" fill="#1e293b" />
+                  <circle cx="18" cy="-102" r="8" fill="#1e293b" />
+                  <!-- Broche de Estrela -->
+                  <g transform="translate(0, -48)">
+                    <circle cx="0" cy="0" r="18" fill="#1e1b4b" stroke="#fde047" stroke-width="3" />
+                    <polygon points="0,-12 3.5,-4 12,-4 5,2 8,10 0,5 -8,10 -5,2 -12,-4 -3.5,-4" fill="#facc15" />
+                  </g>
+                  <g class="ghost-invite" transform="translate(0, -10)">
+                    <rect x="-32" y="-20" width="64" height="40" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="4" />
+                    <path d="M -32 -16 L 0 6 L 32 -16" fill="none" stroke="#d97706" stroke-width="4" />
+                  </g>
+                </g>
+
+                <!-- Fantasma 4: Névoa (cartola + estrela) -->
+                <g class="ghost-figure ghost-nevoa" transform="translate(1175, 598)">
+                  <circle class="ghost-highlight" cx="0" cy="-110" r="104" fill="none" stroke-width="6" />
+                  <path
+                    d="M -62 -20 C -62 -140 -36 -184 0 -184 C 36 -184 62 -140 62 -20 L 62 12 Q 40 -10 20 12 Q 0 32 -20 12 Q -40 -10 -62 12 Z"
+                    fill="#f8fafc"
+                    stroke="#cbd5e1"
+                    stroke-width="4"
+                  />
+                  <!-- Cartola -->
+                  <g transform="translate(0, -172)">
+                    <ellipse cx="0" cy="4" rx="58" ry="12" fill="#27272a" stroke="#09090b" stroke-width="4" />
+                    <rect x="-34" y="-62" width="68" height="64" rx="6" fill="#3f3f46" stroke="#09090b" stroke-width="4" />
+                    <rect x="-34" y="-18" width="68" height="14" fill="#d97706" />
+                  </g>
+                  <circle cx="-18" cy="-108" r="8" fill="#1e293b" />
+                  <circle cx="18" cy="-108" r="8" fill="#1e293b" />
+                  <!-- Broche de Estrela -->
+                  <g transform="translate(0, -48)">
+                    <circle cx="0" cy="0" r="18" fill="#1e1b4b" stroke="#fde047" stroke-width="3" />
+                    <polygon points="0,-12 3.5,-4 12,-4 5,2 8,10 0,5 -8,10 -5,2 -12,-4 -3.5,-4" fill="#facc15" />
+                  </g>
+                  <g class="ghost-invite" transform="translate(0, -10)">
+                    <rect x="-32" y="-20" width="64" height="40" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="4" />
+                    <path d="M -32 -16 L 0 6 L 32 -16" fill="none" stroke="#d97706" stroke-width="4" />
+                  </g>
+                </g>
+
+                <!-- Ondas sonoras da sineta quando há ruído (x=204, y=462) -->
+                <g class="convite-bell-noise" transform="translate(204, 462)">
+                  <circle cx="0" cy="0" r="56" fill="none" stroke="#ef4444" stroke-width="6" stroke-dasharray="14 10" />
+                  <circle cx="0" cy="0" r="90" fill="none" stroke="#fca5a5" stroke-width="5" stroke-dasharray="18 12" />
+                  <rect x="-118" y="-128" width="236" height="42" rx="12" fill="#991b1b" stroke="#fecaca" stroke-width="3" />
+                  <text x="0" y="-101" text-anchor="middle" font-size="22" font-weight="700" fill="#fef2f2">Ensaio interrompido!</text>
+                </g>
+
+                <!-- Robô da Fase 2 (inferior esquerda, próximo à bandeja/pista) -->
+                <g transform="translate(300, 895)">
+                  <ellipse cx="0" cy="7" rx="76" ry="12" fill="#14091d" opacity=".45" />
+                  <g transform="scale(-1, 1)">
+                    <image class="robot-sprite" href="assets-abertura/robo.webp" x="-122" y="-266" width="244" height="267" />
+                  </g>
+                  <g class="convite-robot-envelope" transform="translate(109, -133) rotate(-8)">
+                    <rect x="-24" y="-15" width="48" height="30" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="3" />
+                    <path d="M -24 -12 L 0 4 L 24 -12" fill="none" stroke="#d97706" stroke-width="3" />
+                  </g>
+                </g>
+              </svg>
+
+              <!-- Hotspots dos 4 fantasmas (alinhados aos 4 círculos de luz) -->
+              <button
+                type="button"
+                class="hotspot-btn hotspot-ghost"
+                data-clue-id="ghost-bruma"
+                style="left: 23.5%; top: 64.5%;"
+                aria-label="Inspecionar fantasma Bruma"
+              >
+                <span class="hotspot-tag">Bruma</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn hotspot-ghost"
+                data-clue-id="ghost-lume"
+                style="left: 41.2%; top: 64.5%;"
+                aria-label="Inspecionar fantasma Lume"
+              >
+                <span class="hotspot-tag">Lume</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn hotspot-ghost"
+                data-clue-id="ghost-eco"
+                style="left: 58.8%; top: 64.5%;"
+                aria-label="Inspecionar fantasma Eco"
+              >
+                <span class="hotspot-tag">Eco</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn hotspot-ghost"
+                data-clue-id="ghost-nevoa"
+                style="left: 76.5%; top: 64.5%;"
+                aria-label="Inspecionar fantasma Névoa"
+              >
+                <span class="hotspot-tag">Névoa</span>
+              </button>
+
+              <!-- Hotspots das pistas do cenário -->
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="convite-lista"
+                style="left: 11.5%; top: 28%;"
+                aria-label="Ler lista de convidados"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Lista</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="convite-bilhete"
+                style="left: 20%; top: 38%;"
+                aria-label="Ler bilhete separado"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Bilhete</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="convite-ensaio"
+                style="left: 13.5%; top: 49%;"
+                aria-label="Ler placa de ensaio e sineta"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Placa / Sineta</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="convite-bandeja"
+                style="left: 86%; top: 69%;"
+                aria-label="Inspecionar bandeja de prata"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Bandeja</span>
+              </button>
+            </div>
+
+            <!-- CAMADA FASE 3: O SORVETE EM TRÂNSITO -->
+            <div class="scene-layer hidden" data-level-layer="o-sorvete-em-transito">
+              <svg
+                class="scene-overlay"
+                viewBox="0 0 1536 1024"
+                aria-hidden="true"
+              >
+                <defs>
+                  <marker id="arrowBase" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                    <path d="M 0 1 L 8 5 L 0 9 Z" fill="#f6efe2" opacity="0.75" />
+                  </marker>
+                  <marker id="arrowActive" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                    <path d="M 0 1 L 8 5 L 0 9 Z" fill="#f59e0b" />
+                  </marker>
+                </defs>
+
+                <!-- Conexões direcionadas seguindo a planta -->
+                <g class="map-edges" id="mapEdgesLayer"></g>
+
+                <!-- Paradas no mapa -->
+                <g class="map-nodes">
+                  <g class="map-node" data-node="retirada" transform="translate(215, 520)">
+                    <circle cx="0" cy="0" r="22" fill="#1c1613" stroke="#f6efe2" stroke-width="4" />
+                    <text x="0" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#f6efe2">Retirada</text>
+                  </g>
+                  <g class="map-node" data-node="despensa" transform="translate(215, 815)">
+                    <circle cx="0" cy="0" r="22" fill="#1c1613" stroke="#f6efe2" stroke-width="4" />
+                    <text x="0" y="46" text-anchor="middle" font-size="22" font-weight="700" fill="#f6efe2">Despensa</text>
+                  </g>
+                  <g class="map-node" data-node="corredor" transform="translate(752, 225)">
+                    <circle cx="0" cy="0" r="22" fill="#1c1613" stroke="#f6efe2" stroke-width="4" />
+                    <text x="0" y="-34" text-anchor="middle" font-size="22" font-weight="700" fill="#f6efe2">Corredor</text>
+                  </g>
+                  <g class="map-node" data-node="cozinha" transform="translate(752, 650)">
+                    <circle cx="0" cy="0" r="22" fill="#1c1613" stroke="#f6efe2" stroke-width="4" />
+                    <text x="0" y="46" text-anchor="middle" font-size="22" font-weight="700" fill="#f6efe2">Cozinha</text>
+                  </g>
+                  <g class="map-node" data-node="mesa" transform="translate(1190, 580)">
+                    <circle cx="0" cy="0" r="24" fill="#1c1613" stroke="#f59e0b" stroke-width="5" />
+                    <text x="0" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#fef3c7">Mesa</text>
+                  </g>
+                </g>
+
+                <!-- Estado do sorvete na Mesa -->
+                <g class="sorvete-at-table-intact" transform="translate(1310, 490)">
+                  <polygon points="-14,-18 14,-18 0,10" fill="#e9a964" stroke="#78350f" stroke-width="3" />
+                  <circle cx="-8" cy="-25" r="14" fill="#f9a8d4" stroke="#be185d" stroke-width="2.5" />
+                  <circle cx="8" cy="-25" r="14" fill="#a7f3d0" stroke="#047857" stroke-width="2.5" />
+                  <circle cx="0" cy="-39" r="14" fill="#fef08a" stroke="#b45309" stroke-width="2.5" />
+                </g>
+                <g class="sorvete-at-table-melted" transform="translate(1310, 502)">
+                  <ellipse cx="0" cy="6" rx="34" ry="12" fill="#f9a8d4" stroke="#be185d" stroke-width="2.5" />
+                  <ellipse cx="-10" cy="4" rx="16" ry="7" fill="#fde68a" />
+                  <polygon points="8,-4 34,-14 22,6" fill="#e9a964" stroke="#78350f" stroke-width="2.5" />
+                </g>
+
+                <!-- Robô de entrega na Fase 3 (movido via JS/CSS no sistema 1536×1024) -->
+                <g class="robot-sorvete-pos" id="sorveteRobotPos" style="transform: translate(215px, 520px)">
+                  <g transform="translate(0, -14)">
+                    <ellipse cx="0" cy="22" rx="46" ry="9" fill="#0f172a" opacity="0.4" />
+                    <g transform="scale(-1, 1)">
+                      <image class="robot-sprite" href="assets-abertura/robo.webp" x="-71" y="-139" width="142" height="155" />
+                    </g>
+                    <!-- Sorvete carregado -->
+                    <g class="sorvete-carried" transform="translate(42, -52)">
+                      <polygon points="-9,-10 9,-10 0,10" fill="#e9a964" stroke="#78350f" stroke-width="2" />
+                      <circle cx="-5" cy="-15" r="8" fill="#f9a8d4" stroke="#be185d" stroke-width="1.8" />
+                      <circle cx="5" cy="-15" r="8" fill="#a7f3d0" stroke="#047857" stroke-width="1.8" />
+                      <circle cx="0" cy="-23" r="8" fill="#fef08a" stroke="#b45309" stroke-width="1.8" />
+                    </g>
+                  </g>
+                </g>
+              </svg>
+
+              <!-- Hotspots das pistas na Fase 3 -->
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="sorvete-cozinha"
+                style="left: 49%; top: 42%;"
+                aria-label="Inspecionar cozinha quente"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Cozinha</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="sorvete-despensa"
+                style="left: 8%; top: 90%;"
+                aria-label="Inspecionar despensa e gelo"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Despensa</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="sorvete-corredor"
+                style="left: 49%; top: 11%;"
+                aria-label="Inspecionar corredor fresco"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Corredor</span>
+              </button>
+
+              <button
+                type="button"
+                class="hotspot-btn"
+                data-clue-id="sorvete-mesa"
+                style="left: 91%; top: 63%;"
+                aria-label="Inspecionar limites na mesa"
+              >
+                <span class="hotspot-dot" aria-hidden="true">?</span>
+                <span class="hotspot-tag">Limites</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de pistas acessível (também para toque em 360px e leitura por teclado) -->
+        <div class="clues-bar" aria-label="Pistas da cena">
+          <div class="clues-controls" id="cluesControls">
+            <!-- Botões de pistas gerados conforme a fase -->
+          </div>
+          <div class="clue-readout" id="clueReadout" aria-live="polite">
+            Selecione um ponto marcado na cena ou um botão acima para ler a pista.
+          </div>
+        </div>
+
+        <!-- Banner de Resultado -->
+        <div class="outcome-banner hidden" id="outcomeBanner" role="status" aria-live="polite">
+          <div class="outcome-content">
+            <h2 id="outcomeTitle"></h2>
+            <p id="outcomeMessage"></p>
+            <ol class="execution-trace" id="executionTrace"></ol>
+          </div>
+          <div class="outcome-actions">
+            <button type="button" class="btn btn-secondary hidden" id="retryBtn">
+              Ajustar e tentar novamente
+            </button>
+            <button type="button" class="btn btn-primary hidden" id="nextBtn">
+              Próxima fase
+            </button>
+            <button type="button" class="btn btn-primary hidden" id="playAgainBtn">
+              Jogar novamente
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Painel compacto de comandos -->
+      <aside class="controls-column" aria-label="Painel de montagem da ordem">
+        <!-- Painel de telemetria da Fase 3 (exibido apenas na Fase 3) -->
+        <div class="transit-stats hidden" id="transitStats" aria-live="polite">
+          <div class="stat-item">
+            <span class="stat-label">Posição</span>
+            <strong id="statNode">Retirada</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Tempo</span>
+            <strong id="statTime">0 / 7 min</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Calor</span>
+            <strong id="statHeat">0 / 3</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Gelo</span>
+            <strong id="statIce">0</strong>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel-head">
+            <h2>Comandos</h2>
+            <span class="limit-note" id="commandLimitNote"></span>
+          </div>
+          <div class="options-grid" id="commandOptions"></div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel-head">
+            <h2>Ordem montada</h2>
+            <div class="order-tools">
+              <button type="button" class="btn-text hidden" id="undoBtn">Desfazer último</button>
+              <button type="button" class="btn-text" id="clearBtn">Limpar</button>
+            </div>
+          </div>
+
+          <div class="order-preview-box" id="orderPreviewBox" aria-live="polite">
+            <p class="order-empty" id="orderEmpty">
+              Nenhum passo adicionado ainda.
+            </p>
+            <ol class="order-list hidden" id="orderList"></ol>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-execute" id="executeBtn" disabled>
+          Executar ordem
+        </button>
+      </aside>
+    </main>
+  </div>
+
+  <script src="abertura.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
